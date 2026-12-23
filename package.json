@@ -1,0 +1,38 @@
+{
+  "name": "@plandalf/quartz-plandalf",
+  "version": "1.0.0",
+  "description": "Place Buy buttons, inline Checkouts and Deadline timers in Quartz notes.",
+  "type": "module",
+  "exports": "./index.js",
+  "author": "Plandalf",
+  "license": "MIT",
+  "keywords": [
+    "quartz",
+    "quartz-plugin",
+    "plandalf"
+  ],
+  "repository": "github:plandalf/quartz-plandalf",
+  "files": [
+    "index.js",
+    "markup.js",
+    "logo.png"
+  ],
+  "scripts": {
+    "test": "node --test test.js"
+  },
+  "quartz": {
+    "name": "quartz-plandalf",
+    "displayName": "Plandalf",
+    "category": [
+      "transformer"
+    ],
+    "defaultOrder": 5,
+    "defaultEnabled": true,
+    "quartzVersion": "^5.6.0",
+    "defaultOptions": {
+      "host": "admin.plandalf.dev",
+      "mode": "live",
+      "loadOnEveryPage": false
+    }
+  }
+}
