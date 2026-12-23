@@ -2,8 +2,10 @@ import { settings, element } from "./markup.js";
 
 function client(src, always) {
   const selector = "[data-quartz-plandalf]";
+  let previous = new WeakSet();
   // Remove hosts before micromorph can reuse them with different attributes.
   document.addEventListener("prenav", () => {
+    previous = new WeakSet(document.body.querySelectorAll("*"));
     for (const node of document.querySelectorAll(selector)) {
       const handle = window.plandalf?.from?.(node);
       if (handle?.unmount) handle.unmount();
@@ -23,7 +25,13 @@ function client(src, always) {
     script.src = src;
     document.head.appendChild(script);
   }
-  document.addEventListener("nav", load);
+  document.addEventListener("nav", () => {
+    // Micromorph turns existing elements into hosts by changing attributes.
+    // The SDK only notices added elements, so put a fresh copy in place.
+    for (const node of document.querySelectorAll(selector))
+      if (previous.has(node)) node.replaceWith(node.cloneNode(true));
+    load();
+  });
   load();
 }
 

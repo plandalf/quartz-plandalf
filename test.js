@@ -34,6 +34,7 @@ assert.equal(
   "x",
 );
 let node,
+  existing = [],
   script,
   removed = 0;
 const events = {};
@@ -42,6 +43,7 @@ const document = {
   querySelector: (s) => (s.startsWith("script") ? script : node),
   querySelectorAll: () => [node],
   createElement: () => ({}),
+  body: { querySelectorAll: () => existing },
   head: {
     appendChild: (s) => {
       assert.ok(!script);
@@ -61,3 +63,21 @@ assert.ok(script.async);
 events.prenav();
 assert.equal(removed, 1);
 assert.equal(node, null);
+
+// An element reused by navigation is replaced, a newly added one is left alone.
+let replaced = 0;
+const host = () => ({
+  cloneNode: () => ({}),
+  replaceWith: () => replaced++,
+  remove() {},
+});
+const reused = host();
+existing = [reused];
+node = host();
+events.prenav();
+node = reused;
+events.nav();
+assert.equal(replaced, 1);
+node = host();
+events.nav();
+assert.equal(replaced, 1);
